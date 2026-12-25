@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """jsonファイルの中身から全ページを作り直します。  使い方: python3 build.py
    python3 build.py --single 出力先.html  … 全ページを1ファイルにまとめたプレビュー版"""
-import json, re, sys, html
+import base64, json, re, sys, html
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote
@@ -10,6 +10,9 @@ J = lambda n: json.loads((R / n).read_text("utf-8"))
 C, P, V, REG, ST = J("config.json"), J("parties.json"), J("venues.json"), J("regular.json"), J("studios.json")
 today = datetime.now(timezone(timedelta(hours=9))).date().isoformat()
 P = sorted((p for p in P if p["date"] >= today), key=lambda p: (p["date"], p["time"], p["venue"]))
+HY = "https://urbanvillage.github.io/hyogo-dance-party.github.io/"  # 広告・掲載依頼の窓口は兵庫版と共通
+LINE = "https://lin.ee/QPf4NZr"  # LINE公式アカウント（大阪版）。変更時は line-qr.png も差し替える
+PROM = "https://urbanvillage.github.io/promenade/"  # 社交ダンスの靴・衣装・小物の選び方
 COMP = "https://urbanvillage.github.io/hyogo-dance-party.github.io/competitions.html"  # 関西の社交ダンス競技会日程 2027年（兵庫版）
 VM = {v["id"]: v for v in V}
 AREA = {"city": "大阪市内", "hokusetsu": "北摂", "kawachi": "河内", "sakai": "堺・泉州"}
@@ -57,7 +60,11 @@ index = hero("Osaka Social Dance Party Information", "大阪府内の社交ダ�
 <aside class="side"><div class="box" id="mini"><h2>日付から探す</h2>{CAL}<div class="cal"></div></div>
 <div class="box"><h2>地域から探す</h2><div class="areas">{"".join(f'<button type="button" data-v="{k}">{t}<span></span></button>' for k, t in AREA_L.items())}</div></div>
 <div class="box note"><h2>お出かけ前に</h2><p>日程や会費は変わることがあります。会員限定の会もあるため、参加できるかを主催者や会場にご確認ください。</p></div>
-<div class="box dark"><h2>主催者の方へ</h2><p>パーティーの掲載は無料です。</p><a class="btn" href="submit.html">掲載を申請する</a></div></aside></div>'''
+<div class="box center line"><h2>LINE友だち追加</h2><p>新着パーティー情報を<br>LINEでお届けします</p><img src="line-qr.png" width="150" height="150" alt="LINE友だち追加のQRコード"><a class="btn lineb" href="{LINE}" target="_blank" rel="noopener">友だち追加</a></div>
+<a class="adc" href="{HY}business.html" target="_blank" rel="noopener"><span class="adh"><i>Your Dance Studio</i><small>広告枠</small></span><b>この場所に、<br>あなたの教室を掲載しませんか？</b><span>パーティーを探しに、ダンス好きの方が訪れるページです。カードの作成は無料です。</span><span class="ck">月額 <strong>3,300円</strong>（税込）</span><span class="ck">契約期間の縛りなし</span><em class="btn">掲載について詳しく見る →</em></a>
+<div class="box hp"><div class="hph"><i>Website Request</i><h2>ホームページ作成<br>・リンク掲載依頼</h2></div><p>ダンス教室・スタジオ・ショップ向けに、ホームページ作成とリンク掲載を受け付けています。</p><a class="k" href="{HY}business.html" target="_blank" rel="noopener">掲載について詳しく見る →</a><a class="g" href="{HY}request.html" target="_blank" rel="noopener">HP作成を依頼する →</a><a href="{HY}request.html" target="_blank" rel="noopener">リンク掲載を依頼する →</a></div>
+<a class="pm" href="{PROM}" target="_blank" rel="noopener"><img src="promenade.jpg" width="640" height="336" alt="PROMENADE（プロムナード） 社交ダンスの靴・衣装・小物の選び方"><span>種目と場面を選ぶだけで、必要な靴・衣装・小物のリストが作れます。</span><b>PROMENADEを見る →</b></a>
+<div class="box dark center"><p>パーティーを開催しますか？<br>無料で掲載申請できます</p><a class="btn" href="submit.html">＋ 掲載を申請する</a></div></aside></div>'''
 
 calendar = hero("Dance Party Calendar", "開催カレンダー", "日付を選ぶと、その日に大阪府内で開かれるパーティーを表示します。") + f'''<div class="wrap">{fbtn("c-area", areas)}<div class="box" id="bigcal" style="margin-top:14px">{CAL}<div class="cal big"></div></div>
 <section><h2 id="dayh" aria-live="polite"></h2><div class="cards" id="day">{"".join(map(card, P))}</div></section></div>'''
@@ -79,7 +86,6 @@ AREA_S = {"city": ("Osaka City", "北区・福島区・中央区・浪速区・�
 def studio(s):
     n, k, a, ad, t, u, m, ok = s
     return f'''<tr data-area="{a}" data-kind="{k}"><td><b>{e(n)}</b> <span class="kd">{KIND[k]}</span>{"" if ok else "<small>（情報未確認）</small>"}</td><td>{e(ad)}{f"<small>{e(m)}</small>" if m else ""}</td><td>{tel(t) if t else ""}{ext(u, "ホームページ" if ok else "紹介ページ")}</td></tr>'''
-HY = "https://urbanvillage.github.io/hyogo-dance-party.github.io/"  # 広告・掲載依頼の窓口は兵庫版と共通
 SLOT = f'<a class="ad" href="{HY}business.html" target="_blank" rel="noopener"><i>Advertising Space</i><b>掲載教室 広告枠</b><span>あなたの教室・スタジオを<br>この枠でご紹介しませんか？</span><em>広告掲載のお問い合わせ →</em></a>'
 ADS = {"city": 3}  # エリアごとの広告募集枠の数
 def sgroup(a):
@@ -121,12 +127,14 @@ PG = [("index", "パーティー一覧", index, "大阪府内の社交ダンス�
  ("about", "このサイトについて", about, "大阪ダンスパーティー情報の運営方針と免責事項です。")]
 FONT = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600;700&display=swap">'
 def top(cur): return '<header class="top"><div class="in"><a class="logo" href="index.html">大阪<em>Dance</em>Party</a><nav aria-label="メインメニュー">' + "".join(f'<a href="{s}.html"{" class=on aria-current=page" if s == cur else ""}>{t}</a>' for s, t, *_ in PG[:3]) + ext(COMP, "競技会") + "".join(f'<a href="{s}.html"{" class=on aria-current=page" if s == cur else ""}>{t}</a>' for s, t, *_ in PG[3:6]) + "</nav></div></header>"
-FOOT = '<footer><div class="in"><span class="logo">大阪<em>Dance</em>Party</span><nav aria-label="フッター">' + "".join(f'<a href="{s}.html">{t}</a>' for s, t, *_ in PG) + ext(COMP, "関西の社交ダンス競技会日程 2027年") + ext("https://urbanvillage.github.io/hyogo-dance-party.github.io/index.html", "兵庫県のパーティー情報") + f'</nav><p>© 2026 {e(C["site_name"])}</p></div></footer>'
+FOOT = '<footer><div class="in"><span class="logo">大阪<em>Dance</em>Party</span><nav aria-label="フッター">' + "".join(f'<a href="{s}.html">{t}</a>' for s, t, *_ in PG) + ext(COMP, "関西の社交ダンス競技会日程 2027年") + ext("https://urbanvillage.github.io/hyogo-dance-party.github.io/index.html", "兵庫県のパーティー情報") + ext(PROM, "PROMENADE（靴・衣装・小物の選び方）") + f'</nav><p>© 2026 {e(C["site_name"])}</p></div></footer>'
 def head(t, d, s=""): return f'<!DOCTYPE html>\n<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{t}</title><meta name="description" content="{d}">{s}{FONT}'
 def main():
     if "--single" in sys.argv:
         t = head(C["site_name"], PG[0][3], '<meta name="claude:search" content="大阪府内の社交ダンスパーティー日程を探せる情報サイト。地域・曜日・日付・会場名で絞り込み、カレンダー、会場別一覧、教室・サークル、初心者ガイド、掲載申請のページがある。黒と金の落ち着いた配色。">')
         t += "<style>" + (R / "style.css").read_text("utf-8") + "</style></head><body>" + top("index") + "".join(f'<div data-page="{s}"{"" if s == "index" else " hidden"}>{b}</div>' for s, _, b, _ in PG) + FOOT
+        t = t.replace('src="line-qr.png"', 'src="data:image/png;base64,' + base64.b64encode((R / "line-qr.png").read_bytes()).decode() + '"')
+        t = t.replace('src="promenade.jpg"', 'src="data:image/jpeg;base64,' + base64.b64encode((R / "promenade.jpg").read_bytes()).decode() + '"')
         t = re.sub(r'href="(\w+)\.html#([\w-]+)"', r'href="#\2"', t); t = re.sub(r'href="(\w+)\.html"', r'href="#\1"', t)
         t += "<script>" + (R / "app.js").read_text("utf-8") + '''</script><script>{const go=()=>{const h=decodeURIComponent(location.hash.slice(1))||'index',ps=[...document.querySelectorAll('[data-page]')];let pg=ps.find(p=>p.dataset.page===h),el=null;if(!pg){el=document.getElementById(h);pg=el&&el.closest('[data-page]')}if(!pg)pg=ps[0];ps.forEach(p=>p.hidden=p!==pg);document.querySelectorAll('.top nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+pg.dataset.page));el?el.scrollIntoView({behavior:'instant'}):scrollTo({top:0,behavior:'instant'})};addEventListener('hashchange',go);if(location.hash)go()}</script></body></html>'''
         Path(sys.argv[sys.argv.index("--single") + 1]).write_text(t, "utf-8"); return
