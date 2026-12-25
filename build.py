@@ -11,7 +11,7 @@ C, P, V, REG, ST = J("config.json"), J("parties.json"), J("venues.json"), J("reg
 today = datetime.now(timezone(timedelta(hours=9))).date().isoformat()
 P = sorted((p for p in P if p["date"] >= today), key=lambda p: (p["date"], p["time"], p["venue"]))
 HY = "https://urbanvillage.github.io/hyogo-dance-party.github.io/"  # 広告・掲載依頼の窓口は兵庫版と共通
-LINE = "https://lin.ee/QPf4NZr"  # LINE公式アカウント（大阪版）。変更時は line-qr.png も差し替える
+LINE = "https://lin.ee/QPf4NZr"  # LINE公式アカウント（大阪版）
 PROM = "https://urbanvillage.github.io/promenade/"  # 社交ダンスの靴・衣装・小物の選び方
 COMP = "https://urbanvillage.github.io/hyogo-dance-party.github.io/competitions.html"  # 関西の社交ダンス競技会日程 2027年（兵庫版）
 VM = {v["id"]: v for v in V}
@@ -60,7 +60,7 @@ index = hero("Osaka Social Dance Party Information", "大阪府内の社交ダ�
 <aside class="side"><div class="box" id="mini"><h2>日付から探す</h2>{CAL}<div class="cal"></div></div>
 <div class="box"><h2>地域から探す</h2><div class="areas">{"".join(f'<button type="button" data-v="{k}">{t}<span></span></button>' for k, t in AREA_L.items())}</div></div>
 <div class="box note"><h2>お出かけ前に</h2><p>日程や会費は変わることがあります。会員限定の会もあるため、参加できるかを主催者や会場にご確認ください。</p></div>
-<div class="box center line"><h2>LINE友だち追加</h2><p>新着パーティー情報を<br>LINEでお届けします</p><img src="line-qr.png" width="150" height="150" alt="LINE友だち追加のQRコード"><a class="btn lineb" href="{LINE}" target="_blank" rel="noopener">友だち追加</a></div>
+<div class="box center line"><h2>LINE友だち追加</h2><p>新着パーティー情報を<br>LINEでお届けします</p><img src="line-qr.png" width="180" height="180" alt="LINE友だち追加のQRコード"><a class="btn lineb" href="{LINE}" target="_blank" rel="noopener">友だち追加</a></div>
 <a class="adc" href="{HY}business.html" target="_blank" rel="noopener"><span class="adh"><i>Your Dance Studio</i><small>広告枠</small></span><b>この場所に、<br>あなたの教室を掲載しませんか？</b><span>パーティーを探しに、ダンス好きの方が訪れるページです。カードの作成は無料です。</span><span class="ck">月額 <strong>3,300円</strong>（税込）</span><span class="ck">契約期間の縛りなし</span><em class="btn">掲載について詳しく見る →</em></a>
 <div class="box hp"><div class="hph"><i>Website Request</i><h2>ホームページ作成<br>・リンク掲載依頼</h2></div><p>ダンス教室・スタジオ・ショップ向けに、ホームページ作成とリンク掲載を受け付けています。</p><a class="k" href="{HY}business.html" target="_blank" rel="noopener">掲載について詳しく見る →</a><a class="g" href="{HY}request.html" target="_blank" rel="noopener">HP作成を依頼する →</a><a href="{HY}request.html" target="_blank" rel="noopener">リンク掲載を依頼する →</a></div>
 <a class="pm" href="{PROM}" target="_blank" rel="noopener"><img src="promenade.jpg" width="640" height="336" alt="PROMENADE（プロムナード） 社交ダンスの靴・衣装・小物の選び方"><span>種目と場面を選ぶだけで、必要な靴・衣装・小物のリストが作れます。</span><b>PROMENADEを見る →</b></a>
