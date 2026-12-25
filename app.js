@@ -70,8 +70,9 @@ $$('.venue').forEach(v=>{
   const b=$$('.f',box),pick=x=>{press(b,x);tr.forEach(r=>r.hidden=!r.dataset.d.startsWith(x.dataset.m))};
   b.forEach(x=>x.onclick=()=>pick(x));pick(b[0]);
 });
-// 教室
-if($('#studios')){const s={a:'all',k:'all'},A=$$('#s-area .f'),K=$$('#s-kind .f'),L=$$('#studios .box');
-  const draw=()=>{let n=0;L.forEach(e=>{const ok=(s.a==='all'||e.dataset.area===s.a)&&(s.k==='all'||e.dataset.kind===s.k);e.hidden=!ok;n+=ok});$('#s-count').textContent=n+'件'};
-  A.forEach(b=>b.onclick=()=>{s.a=b.dataset.v;press(A,b);draw()});K.forEach(b=>b.onclick=()=>{s.k=b.dataset.v;press(K,b);draw()});draw()}
+// 教室・サークル
+if($('#studios')){const s={a:'all',k:'all',q:''},A=$$('#s-area .f'),K=$$('#s-kind .f'),G=$$('#studios .sg'),nk=t=>t.normalize('NFKC').toLowerCase();
+  const draw=()=>{let n=0;G.forEach(g=>{let c=0;$$('tbody tr',g).forEach(e=>{const ok=(s.a==='all'||e.dataset.area===s.a)&&(s.k==='all'||e.dataset.kind===s.k)&&(!s.q||nk($('h2',g).textContent+e.textContent).includes(s.q));e.hidden=!ok;c+=ok});g.hidden=!c;n+=c});$('#s-count').textContent=n+'件';$('#s-none').hidden=n>0};
+  A.forEach(b=>b.onclick=()=>{s.a=b.dataset.v;press(A,b);draw()});K.forEach(b=>b.onclick=()=>{s.k=b.dataset.v;press(K,b);draw()});
+  $('#s-q').oninput=e=>{s.q=nk(e.target.value.trim());draw()};draw()}
 }

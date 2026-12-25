@@ -74,11 +74,23 @@ vs = sorted(V, key=lambda v: (not any(p["venue"] == v["id"] for p in P), list(AR
 venues = hero("Schedule by Venue", "会場別パーティー一覧", f"大阪府内{nv}会場・{len(P)}件の日程を会場ごとにまとめました。") + f'''<div class="wrap"><div class="toc">{"".join(f'<a href="venues.html#v-{v["id"]}"><span>{e(v["name"].split(" ")[0])}</span><small></small></a>' for v in vs)}</div>
 <div class="box note" style="margin-bottom:24px"><p>電話番号に「会場」とあるものは施設の番号です。パーティーの内容は施設では分からない場合があります。</p><p>{src_note}</p></div>{"".join(map(venue, vs))}</div>'''
 
+KIND = {"教室": "ダンス教室", "サークル": "サークル・団体", "ホール": "ダンスホール・練習場"}
+AREA_S = {"city": ("Osaka City", "北区・福島区・中央区・浪速区・阿倍野区"), "hokusetsu": ("Hokusetsu", "豊中・茨木・高槻"), "kawachi": ("Kawachi", "東大阪・八尾・枚方・寝屋川"), "sakai": ("Sakai / Senshu", "堺・岸和田・熊取")}
 def studio(s):
     n, k, a, ad, t, u, m, ok = s
-    return f'<div class="box" data-area="{a}" data-kind="{k}"><span class="tag">{AREA[a]}</span><span class="tag pr">{k}</span><h3>{e(n)}</h3><p>{e(ad)}{"<br>TEL：" + tel(t) if t else ""}{"<br>" + e(m) if m else ""}</p>{ext(u, "公式ページ" if ok else "紹介ページ（最新状況は未確認）")}</div>'
-studios = hero("Studios and Circles", "大阪府の教室・サークル", "社交ダンスを習える教室、サークル、練習に使えるダンスホールをエリア別にまとめました。") + f'''<div class="wrap"><div class="filters">{fbtn("s-area", areas)}{fbtn("s-kind", [("all", "全種類"), ("教室", "教室"), ("サークル", "サークル"), ("ホール", "ホール・練習場")])}<span class="count" id="s-count"></span></div>
-<div class="box note" style="margin-bottom:20px"><p>ウェブ上の公開情報をもとに作成しています（2026年12月時点）。移転や閉校の可能性もあるため、訪問前に電話や公式ページでご確認ください。</p></div><div class="grid" id="studios">{"".join(map(studio, ST))}</div></div>'''
+    return f'''<tr data-area="{a}" data-kind="{k}"><td><b>{e(n)}</b> <span class="kd">{KIND[k]}</span>{"" if ok else "<small>（情報未確認）</small>"}</td><td>{e(ad)}{f"<small>{e(m)}</small>" if m else ""}</td><td>{tel(t) if t else ""}{ext(u, "ホームページ" if ok else "紹介ページ")}</td></tr>'''
+HY = "https://urbanvillage.github.io/hyogo-dance-party.github.io/"  # 広告・掲載依頼の窓口は兵庫版と共通
+SLOT = f'<a class="ad" href="{HY}business.html" target="_blank" rel="noopener"><i>Advertising Space</i><b>掲載教室 広告枠</b><span>あなたの教室・スタジオを<br>この枠でご紹介しませんか？</span><em>広告掲載のお問い合わせ →</em></a>'
+ADS = {"city": 3}  # エリアごとの広告募集枠の数
+def sgroup(a):
+    rows = sorted((s for s in ST if s[2] == a), key=lambda s: not s[7])
+    return f'''<section class="sg"><div class="sgh"><h2>{AREA[a]} <i>{AREA_S[a][0]}</i></h2><span>{AREA_S[a][1]}</span></div>{f"""<div class="ads">{SLOT * ADS[a]}</div>""" if a in ADS else ""}<table class="sl"><thead><tr><th>名称</th><th>所在地</th><th>連絡先</th></tr></thead><tbody>{"".join(map(studio, rows))}</tbody></table></section>'''
+ns = lambda i, k: sum(s[i] == k for s in ST)
+studios = hero("Studios and Circles", "大阪府の教室・サークル", "社交ダンスを習える教室、サークル、練習に使えるダンスホールをエリア別にまとめました。") + f'''<div class="wrap">
+<div class="box note"><h3>ご利用にあたって</h3><ul><li>公式サイトや紹介サイトなど、ウェブ上の公開情報をもとに作成しています（2026年12月時点）。内容、料金、所在地は変わっている場合があります。</li><li>「（情報未確認）」と記した掲載先は、最新の活動状況を確認できていません。リンク先や電話で事前にご確認ください。</li><li>サークルには、見学や入会の前に問い合わせが必要なものがあります。</li></ul></div>
+<div class="sf"><div class="row"><span class="fl">エリア</span>{fbtn("s-area", [("all", f"すべて {len(ST)}")] + [(k, f"{t} {ns(2, k)}") for k, t in AREA.items()])}</div><div class="row"><span class="fl">種類</span>{fbtn("s-kind", [("all", "すべて")] + list(KIND.items()))}</div><div class="row"><input class="q" id="s-q" type="search" placeholder="名称・市区町村・住所で検索（例：梅田、堺市）" aria-label="教室・サークルを検索"><span class="count" id="s-count" aria-live="polite">{len(ST)}件</span></div></div>
+<div id="studios">{"".join(map(sgroup, AREA))}</div><p class="empty" id="s-none" hidden>条件に合う教室・サークルがありません。</p>
+<div class="grid gap" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))"><div class="box dark"><h2>教室・サークルの掲載を受け付けています</h2><p>このページへの掲載、修正、削除のご依頼は無料です。レッスン日や体験の有無、連絡先などをお知らせください。</p><a class="btn" href="{HY}request.html" target="_blank" rel="noopener">掲載・修正を依頼する →</a></div><div class="box"><h2>サークルの主催者の皆さまへ</h2><p>連絡先が載っていないため、参加したい方がお問い合わせできないサークルがあります。お手数ですが、情報登録掲載ページから連絡先をお知らせください。</p><p><a class="btn" href="submit.html">情報登録掲載ページへ →</a></p></div></div></div>'''
 
 beginner = hero("Beginner's Guide", "はじめての社交ダンスパーティー", "初めて参加する方に向けて、会の選び方、当日の流れ、マナーをまとめました。") + '''<div class="wrap">
 <section><h2>最初の一回は、昼の定期パーティーが行きやすい</h2><p>大阪では、区民センターやスポーツセンターで昼に開かれる会が中心です。掲載中の会費は500円から1,200円ほどが多く、服装も普段着に近い会がほとんどです。ワルツ、ブルース、ジルバ、ルンバの基本を習ってから行くと、踊れる曲が増えます。まだ習っていない方は<a href="studios.html">教室・サークル</a>からどうぞ。</p></section>
@@ -94,11 +106,10 @@ about = hero("About This Site", "このサイトについて", "大阪府内の�
 <section><h2>個人情報</h2><div class="box"><p>掲載申請でお知らせいただいた申請者の連絡先は、掲載の確認にのみ使い、公開しません。公開するのは「公開用の問い合わせ先」だけです。</p></div></section>
 <section id="contact"><h2>お問い合わせ</h2><div class="box"><p>掲載内容の修正・削除のご依頼、掲載申請のご相談、その他のお問い合わせは、メールでご連絡ください。通常3営業日以内（土日祝を除く）にお返事します。</p><p><b>メールアドレス</b><br>{mail}</p><p><b>パーティーの掲載申請</b><br><a href="submit.html">掲載申請ページへ</a></p></div></section></div>'''
 submit = hero("Party Submission", "パーティー掲載申請", "大阪府内で開かれる社交ダンスパーティーを募集しています。掲載は無料です。審査のうえ、3営業日以内にご連絡します。") + f'''<div class="wrap two"><main>
-<div class="box center" style="margin-top:0;padding:36px 20px"><h2>パーティー情報の入力フォーム</h2><p>下のボタンからGoogleフォームを開き、入力後に「送信」を押してください。</p><p style="margin:20px 0"><a class="btn" href="{e(C["form_url"])}" target="_blank" rel="noopener">掲載申請フォームを開く</a></p><p class="meta">新しいタブで開きます。兵庫ダンスパーティー情報と共通のフォームです。</p></div>
+<div class="box center" style="margin-top:0;padding:36px 20px"><h2>パーティー情報の入力フォーム</h2><p>下のボタンからGoogleフォームを開き、入力後に「送信」を押してください。</p><p style="margin:20px 0"><a class="btn" href="{e(C["form_url"])}" target="_blank" rel="noopener">掲載申請フォームを開く</a></p><p class="meta">新しいタブで開きます。</p></div>
 <section><h2>掲載までの流れ</h2><div class="box"><ol class="steps"><li>フォームにパーティー情報を入力して送信します。</li><li>管理者が3営業日以内に内容を確認します。不備があればメールでご連絡します。</li><li>承認後にサイトへ掲載し、完了をメールでお知らせします。</li></ol></div></section>
 <section><h2>よくある質問</h2><div class="box"><dl><dt style="margin-top:0">掲載は有料ですか</dt><dd>無料です。</dd><dt>定期開催のパーティーも申請できますか</dt><dd>はい。毎月・毎週などの定期開催であることを、フォームに書き添えてください。</dd><dt>掲載内容を変更・削除したいときは</dt><dd>下記のメールアドレスへご連絡ください。</dd></dl></div></section></main>
-<aside class="side"><div class="box note"><h2>フォームの書き方</h2><p>兵庫版と共通のフォームのため、題名や選択肢は「兵庫県」になっています。大阪府の会は、次のようにご記入ください。</p><ul><li>開催地域：「その他兵庫県内」を選ぶ</li><li>会場住所：「大阪府」から書く</li></ul></div>
-<div class="box"><h2>掲載基準</h2><ul><li>大阪府内で開かれる社交ダンスパーティーであること</li><li>会場、日時、連絡先がはっきりしていること</li><li>内容が正確であること</li><li>開催日が申請日より後であること</li></ul><p class="meta" style="margin-top:8px">内容によっては掲載をお断りする場合があります。</p></div>
+<aside class="side"><div class="box"><h2>掲載基準</h2><ul><li>大阪府内で開かれる社交ダンスパーティーであること</li><li>会場、日時、連絡先がはっきりしていること</li><li>内容が正確であること</li><li>開催日が申請日より後であること</li></ul><p class="meta" style="margin-top:8px">内容によっては掲載をお断りする場合があります。</p></div>
 <div class="box"><h2>お問い合わせ</h2><p>フォームが開かないときや、ご不明な点はこちらへ。</p><p style="overflow-wrap:anywhere">{mail}</p></div></aside></div>'''
 
 PG = [("index", "パーティー一覧", index, "大阪府内の社交ダンスパーティー日程一覧。大阪市内・北摂・河内・堺泉州の開催日、時間、会場、会費を地域や日付から探せます。"),
