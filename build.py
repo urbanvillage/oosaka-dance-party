@@ -104,7 +104,7 @@ beginner = hero("Beginner's Guide", "はじめての社交ダンス<br>パーテ
 mail = f'<a href="mailto:{e(C["contact_email"])}">{e(C["contact_email"])}</a>'
 about = hero("About This Site", "このサイトについて", "大阪府内の社交ダンスパーティーを、日付や地域からまとめて探せる情報サイトです。") + f'''<div class="wrap"><section><h2>掲載している情報</h2><div class="box"><p>大阪府内で開かれる社交ダンスのパーティーと練習会、教室・サークルを載せています。競技会は{ext(COMP, "関西の社交ダンス競技会日程 2027年")}（兵庫ダンスパーティー情報）をご覧ください。閲覧も掲載も無料です。</p><p>{src_note}。教室は、各ページに記載した公開情報をもとにしています。</p></div></section>
 <section><h2>正確さについて</h2><div class="box"><p>日程、会費、会場は予告なく変わることがあります。当サイトは内容の正確さを保証できませんので、参加前に主催者や会場へご確認ください。掲載情報の利用によって生じた損害について、当サイトは責任を負いません。</p></div></section>
-<section><h2>個人情報</h2><div class="box"><p>掲載申請でお知らせいただいた申請者の連絡先は、掲載の確認にのみ使い、公開しません。公開するのは「公開用の問い合わせ先」だけです。</p></div></section>
+<section><h2>個人情報</h2><div class="box"><p>掲載申請でお知らせいただいた申請者の連絡先は、掲載の確認にのみ使い、公開しません。公開するのは「公開用の問い合わせ先」だけです。</p>{"<p>アクセス状況を知るため、Googleアナリティクスを使っています。Cookieで情報を集めますが、個人を特定するものではありません。ブラウザの設定でCookieを無効にできます。</p>" if C.get("ga_id") else ""}</div></section>
 <section id="contact"><h2>お問い合わせ</h2><div class="box"><p>掲載内容の修正・削除のご依頼、掲載申請のご相談、その他のお問い合わせは、メールでご連絡ください。通常3営業日以内（土日祝を除く）にお返事します。</p><p><b>メールアドレス</b><br>{mail}</p><p><b>パーティーの掲載申請</b><br><a href="submit.html">掲載申請ページへ</a></p></div></section></div>'''
 submit = hero("Party Submission", "パーティー掲載申請", "大阪府内で開かれる社交ダンスパーティーを募集しています。掲載は無料です。審査のうえ、3営業日以内にご連絡します。") + f'''<div class="wrap two"><main>
 <div class="box center" style="margin-top:0;padding:36px 20px"><h2>パーティー情報の入力フォーム</h2><p>下のボタンからGoogleフォームを開き、入力後に「送信」を押してください。</p><p style="margin:20px 0"><a class="btn" href="{e(C["form_url"])}" target="_blank" rel="noopener">掲載申請フォームを開く</a></p><p class="meta">新しいタブで開きます。</p></div>
@@ -123,6 +123,8 @@ PG = [("index", "パーティー一覧", index, "大阪府内の社交ダンス�
 FONT = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600;700&display=swap">'
 def top(cur): return '<header class="top"><div class="in"><a class="logo" href="index.html">大阪<em>Dance</em>Party</a><nav aria-label="メインメニュー">' + "".join(f'<a href="{s}.html"{" class=on aria-current=page" if s == cur else ""}>{t}</a>' for s, t, *_ in PG[:3]) + ext(COMP, "競技会") + "".join(f'<a href="{s}.html"{" class=on aria-current=page" if s == cur else ""}>{t}</a>' for s, t, *_ in PG[3:6]) + "</nav></div></header>"
 FOOT = '<footer><div class="in"><span class="logo">大阪<em>Dance</em>Party</span><nav aria-label="フッター">' + "".join(f'<a href="{s}.html">{t}</a>' for s, t, *_ in PG) + ext(COMP, "関西の社交ダンス競技会日程 2027年") + ext("https://urbanvillage.github.io/hyogo-dance-party.github.io/index.html", "兵庫県のパーティー情報") + ext(PROM, "PROMENADE（靴・衣装・小物の選び方）") + f'</nav><p>© 2026 {e(C["site_name"])}</p></div></footer>'
+GA = C.get("ga_id", "")   # GoogleアナリティクスID。config.json で変える。空にすると計測しない
+GATAG = f"""<script async src="https://www.googletagmanager.com/gtag/js?id={GA}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag('js',new Date());gtag('config','{GA}');</script>""" if GA else ""
 def head(t, d, s=""): return f'<!DOCTYPE html>\n<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{t}</title><meta name="description" content="{d}">{s}{FONT}'
 def main():
     if "--single" in sys.argv:
@@ -136,6 +138,6 @@ def main():
     for s, t, b, d in PG:
         title = f'{C["site_name"]} | 大阪府の社交ダンスパーティー日程' if s == "index" else f'{t} | {C["site_name"]}'
         can = f'<link rel="canonical" href="{e(C["site_url"].rstrip("/"))}/{s}.html">' if C["site_url"] else ""
-        (R / f"{s}.html").write_text(head(title, d, can) + '<link rel="stylesheet" href="style.css"></head><body>' + top(s) + b + FOOT + '<script src="app.js"></script></body></html>\n', "utf-8")
+        (R / f"{s}.html").write_text(head(title, d, can) + GATAG + '<link rel="stylesheet" href="style.css"></head><body>' + top(s) + b + FOOT + '<script src="app.js"></script></body></html>\n', "utf-8")
     print(f"{len(PG)}ページを作成（{nv}会場・{len(P)}件）")
 if __name__ == "__main__": main()

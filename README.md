@@ -15,6 +15,7 @@
 | --- | --- |
 | `site_url` | 公開後のURL |
 | `contact_email` | 問い合わせ先のメールアドレス（兵庫版と同じものを設定済み） |
+| `ga_id` | GoogleアナリティクスのID（設定済み。空にすると計測しない） |
 | `form_url` | 掲載申請フォームのURL（大阪府版を設定済み） |
 
 書き換えたら `python3 build.py` を実行します。パソコンにPythonがない場合は、Actions の「Update site」を手動実行すると反映されます。
