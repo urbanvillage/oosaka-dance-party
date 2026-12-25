@@ -50,7 +50,7 @@ sp = [p for p in P if any(k in p["note"] for k in SPECIAL) or "パーティー" 
 src_note = f'日程の情報源：乾さんのHP「ダンスパーティー情報」{ext(SRC["city"], "大阪市内版")}・{ext(SRC["pref"], "大阪府版")}'
 
 index = hero("Osaka Social Dance Party Information", "大阪府内の社交ダンス<br>パーティー情報", "大阪市内・北摂・河内・堺泉州で開かれる社交ダンスパーティーの日程をまとめています。日付、地域、会場から探せます。",
- f'<div class="cta"><a class="btn" href="#party-list">パーティーを探す</a><a class="btn line" href="submit.html">掲載を申請する</a></div><p class="up">最終更新：{jd(C["updated"])}　{nv}会場・{len(P)}件を掲載</p>') + f'''
+ f'<div class="cta"><a class="btn" href="#party-list">パーティーを探す</a><a class="btn white" href="beginner.html">社交ダンスが初めての方へ</a><a class="btn line" href="submit.html">掲載を申請する</a></div><p class="up">最終更新：{jd(C["updated"])}　{nv}会場・{len(P)}件を掲載</p>') + f'''
 {'<div class="pick"><div class="in"><b>特別パーティー</b>' + "".join(f'<a data-d="{p["date"]}" href="venues.html#v-{p["venue"]}">{D(p["date"]).month}/{D(p["date"]).day} {e(p["org"])} {e(p["note"].split("・")[0] if not p["note"].startswith("前売") else "")}</a>' for p in sp) + "</div></div>" if sp else ""}
 <div class="wrap two"><main><section id="party-list"><h2>パーティー一覧</h2><div class="filters">{fbtn("f-area", areas)}{fbtn("f-day", [("all", "全曜日"), ("off", "土日祝"), ("week", "平日")])}
 <div class="row"><input class="q" id="q" type="search" placeholder="会場・主催・区や市の名前で検索" aria-label="検索"><button type="button" class="f" id="clear" hidden>日付の指定を解除</button><span class="count" id="count" aria-live="polite">{len(P)}件</span></div></div>
@@ -98,13 +98,8 @@ studios = hero("Studios and Circles", "大阪府の教室・サークル", "社�
 <div id="studios">{"".join(map(sgroup, AREA))}</div><p class="empty" id="s-none" hidden>条件に合う教室・サークルがありません。</p>
 <div class="grid gap" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))"><div class="box dark"><h2>教室・サークルの掲載を受け付けています</h2><p>このページへの掲載、修正、削除のご依頼は無料です。レッスン日や体験の有無、連絡先などをお知らせください。</p><a class="btn" href="{HY}request.html" target="_blank" rel="noopener">掲載・修正を依頼する →</a></div><div class="box"><h2>サークルの主催者の皆さまへ</h2><p>連絡先が載っていないため、参加したい方がお問い合わせできないサークルがあります。お手数ですが、情報登録掲載ページから連絡先をお知らせください。</p><p><a class="btn" href="submit.html">情報登録掲載ページへ →</a></p></div></div></div>'''
 
-beginner = hero("Beginner's Guide", "はじめての社交ダンスパーティー", "初めて参加する方に向けて、会の選び方、当日の流れ、マナーをまとめました。") + '''<div class="wrap">
-<section><h2>最初の一回は、昼の定期パーティーが行きやすい</h2><p>大阪では、区民センターやスポーツセンターで昼に開かれる会が中心です。掲載中の会費は500円から1,200円ほどが多く、服装も普段着に近い会がほとんどです。ワルツ、ブルース、ジルバ、ルンバの基本を習ってから行くと、踊れる曲が増えます。まだ習っていない方は<a href="studios.html">教室・サークル</a>からどうぞ。</p></section>
-<section><h2>参加前に主催者へ聞くこと</h2><div class="box"><ul><li>会員でなくても参加できるか</li><li>予約や前売券が必要か</li><li>初心者でも楽しめるか、ミキシングの時間があるか</li><li>床を傷めないための靴の決まり（ヒールカバーなど）があるか</li><li>日時と会費に変更がないか</li></ul></div></section>
-<section><h2>当日の流れ</h2><div class="box"><ol class="steps"><li>受付で会費を払います。小銭を用意しておくとスムーズです。</li><li>更衣室などでダンスシューズに履き替えます。</li><li>曲に合わせて自由に踊ります。相手は曲ごとに替わるのが一般的です。</li><li>ミキシングでは、順番に相手を替えながら全員で踊ります。一人で来た方も踊りやすい時間です。</li><li>途中の入退場は自由な会が多いので、疲れたら無理せず休みましょう。</li></ol></div></section>
-<section><h2>気持ちよく踊るためのマナー</h2><div class="box"><ul><li>誘うときは「一曲お願いします」、終わったら「ありがとうございました」とひと言添えます。</li><li>断られても気にせず、別の方を誘いましょう。断る側は「少し休みます」とやわらかく伝えます。</li><li>ワルツやタンゴなど移動する種目は、フロアを反時計回りに進みます。</li><li>パーティー中に相手へ指導するのは控えましょう。</li><li>汗拭きや替えのシャツを用意し、香水は控えめにします。</li></ul></div></section>
-<section><h2>服装と靴</h2><div class="box"><p>女性は動きやすいスカートやワンピース、男性は襟付きシャツにスラックスが無難です。靴は裏が革やスエードのダンスシューズが踊りやすく、ゴム底は滑りにくいためひざに負担がかかります。</p></div></section>
-<section><h2>一覧でよく見る言葉</h2><div class="box"><dl><dt>ミキシング</dt><dd>参加者が順番に相手を替えて踊る時間。「ふれあい」と呼ぶ会もあります。</dd><dt>自由練習</dt><dd>パーティーではなく、フロアを使って各自で練習する時間です。</dd><dt>前売</dt><dd>事前に券を買うと安くなる、または前売券だけで入場する会です。</dd><dt>要予約</dt><dd>当日いきなり行っても入れないことがあります。先に主催者へ連絡しましょう。</dd></dl></div></section></div>'''
+# 本文は beginner_body.txt（兵庫版のガイドと同じ内容を、大阪向けにしたもの）
+beginner = hero("Beginner's Guide", "はじめての社交ダンス<br>パーティーデビューガイド", "「興味はあるけど、何から始めればいいの？」「パーティーって初心者が行っても大丈夫？」――そんな方のために、始め方から当日の流れ、マナー、参加前に確認しておきたいことまでをまとめました。") + (R / "beginner_body.txt").read_text("utf-8").replace("{{SLOT}}", SLOT).replace("{{LINE}}", LINE).replace("{{PROM}}", PROM)
 
 mail = f'<a href="mailto:{e(C["contact_email"])}">{e(C["contact_email"])}</a>'
 about = hero("About This Site", "このサイトについて", "大阪府内の社交ダンスパーティーを、日付や地域からまとめて探せる情報サイトです。") + f'''<div class="wrap"><section><h2>掲載している情報</h2><div class="box"><p>大阪府内で開かれる社交ダンスのパーティーと練習会、教室・サークルを載せています。競技会は{ext(COMP, "関西の社交ダンス競技会日程 2027年")}（兵庫ダンスパーティー情報）をご覧ください。閲覧も掲載も無料です。</p><p>{src_note}。教室は、各ページに記載した公開情報をもとにしています。</p></div></section>
@@ -122,7 +117,7 @@ PG = [("index", "パーティー一覧", index, "大阪府内の社交ダンス�
  ("calendar", "カレンダー", calendar, "大阪府内の社交ダンスパーティーを月間カレンダーで確認できます。"),
  ("venues", "会場別一覧", venues, "北区民センター、吹田勤労会館など、大阪府内の会場別に社交ダンスパーティーの日程をまとめています。"),
  ("studios", "教室・サークル", studios, "大阪府の社交ダンス教室、サークル、ダンスホールをエリア別に紹介しています。"),
- ("beginner", "はじめての方へ", beginner, "社交ダンスパーティーに初めて参加する方のためのガイドです。"),
+ ("beginner", "社交ダンスが初めての方へ", beginner, "社交ダンスに興味がある方・初心者向けに、始め方、ダンスパーティーの流れ、マナー、服装、参加前の確認ポイントまでやさしく解説。大阪府内のパーティー探しにも。"),
  ("submit", "掲載申請", submit, "大阪府内の社交ダンスパーティーの掲載申請ページです。"),
  ("about", "このサイトについて", about, "大阪ダンスパーティー情報の運営方針と免責事項です。")]
 FONT = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600;700&display=swap">'

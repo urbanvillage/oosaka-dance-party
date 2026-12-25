@@ -5,7 +5,7 @@
 ## 公開のしかた（GitHub Pages）
 
 1. GitHubで新しいリポジトリを作り、このフォルダの中のファイルをすべてアップロードします（フォルダはありません）。
-   続けて Add file → Create new file を開き、ファイル名に `.github/workflows/update.yml` と入力し、`update.yml` の中身を貼り付けて保存します。
+   自動更新の設定は `.github/workflows/update.yml` にあります（2026-12-25 設定済み）。
 2. Settings → Pages で、Branch を `main`、フォルダを `/ (root)` にして保存します。
 3. Actions タブで「Update site」を手動で一度実行し、動くことを確かめます。
 
@@ -29,4 +29,5 @@
 - 会場は `venues.json`、教室は `studios.json`、定期開催は `regular.json`を編集します。
 - 競技会は兵庫版の「関西の社交ダンス競技会日程 2027年」へリンクしています。URLは `build.py` の `COMP` です。
 - 祝日は `app.js` の `HOL` にあります（2027年5月分まで）。
+- 「社交ダンスが初めての方へ」の本文は `beginner_body.txt` を編集します。
 - HTMLは自動生成されるため、直接編集せず `build.py` か各 `.json` を直してください。
