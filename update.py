@@ -9,6 +9,8 @@ from pathlib import Path
 R = Path(__file__).resolve().parent
 URL = {"city": "https://tatsumi-n.private.coocan.jp/PartySch.htm", "pref": "https://tatsumi-n.private.coocan.jp/PartySch0.html"}
 DOW = "月火水木金土日"
+# 情報源の曜日が書き間違いで、日付のほうが正しいと判断した日程（会場ID, 日付）。注意書きを付けない
+DATE_OK = {("chuo", "2027-01-13"), ("chuo", "2027-01-27")}   # KDK。情報源は「木」、正しくは水曜
 ROW = re.compile(r"^[・･]?\s*(\d{1,2})月\s*(\d{1,2})日\s*(?:\(([月火水木金土日祝・]+)\))?\s*(\d{1,2}:\d{2})\s*[~〜\-]\s*(\d{1,2}:\d{2})\s*[LS]?\s*[\\¥]\s*([\d,]+)円?\s*(.*)$")
 
 def lines(b):
@@ -49,7 +51,7 @@ def parse(b, page, venues, today, old):
         base = {"カーネション": "カーネーション"}.get(base, base)
         ren = {"新春P": "新春パーティー", "X'mas": "クリスマス", "X’mas": "クリスマス", "お見合いP": "お見合いパーティー", "パーティ": ""}
         notes = [x for x in (re.sub(r"前売\s*[\\¥]?\s*(\d)(\d{3})$", r"前売\1,\2円", ren.get(n, n)) for n in notes) if x]
-        if m[3] and DOW[d.weekday()] not in m[3]:
+        if m[3] and DOW[d.weekday()] not in m[3] and (vid, d.isoformat()) not in DATE_OK:
             warn.append(f"日付と曜日が合わない: {l}"); notes.append(f"情報源の曜日表記は「{m[3]}」")
         if not base: warn.append(f"主催名がない: {l}"); continue
         o = next((p for p in old if (p["venue"], p["date"]) == (vid, d.isoformat()) and unicodedata.normalize("NFKC", p["org"]).startswith(base)), None)
