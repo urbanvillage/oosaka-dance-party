@@ -3,7 +3,7 @@
 ・"src":"manual" を付けた日程は手入力とみなし、開催日が過ぎるまで残します
 ・読み取り件数が前回の半分を下回ったときは更新せず、エラーで知らせます
 使い方: python3 update.py     テスト: python3 update.py --fixtures フォルダ --today 2026-12-24 --dry"""
-import argparse, html, json, re, subprocess, sys, unicodedata
+import argparse, html, json, os, re, subprocess, sys, unicodedata
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 R = Path(__file__).resolve().parent
@@ -59,6 +59,9 @@ def parse(b, page, venues, today, old):
 def main():
     a = argparse.ArgumentParser(); a.add_argument("--fixtures"); a.add_argument("--today"); a.add_argument("--dry", action="store_true"); a = a.parse_args()
     today = date.fromisoformat(a.today) if a.today else datetime.now(timezone(timedelta(hours=9))).date()
+    # 再試行の回：今日すでに情報源を読めていれば何もしない
+    if os.getenv("RUN_KIND") == "retry" and json.loads((R / "config.json").read_text("utf-8")).get("updated") == today.isoformat():
+        print("今日の更新は成功しているため、再試行は不要です"); return
     f = R / "parties.json"; venues = json.loads((R / "venues.json").read_text("utf-8"))
     old = [p for p in json.loads(f.read_text("utf-8")) if p["date"] >= today.isoformat()]
     new, failed = [p for p in old if p.get("src") == "manual"], False

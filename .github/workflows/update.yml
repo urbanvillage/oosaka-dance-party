@@ -2,6 +2,9 @@ name: Update site
 on:
   schedule:
     - cron: '43 15 * * *'   # 毎日 0:43（日本時間）
+    # 再試行。その日まだ情報源を読めていないときだけ取り直す（成功していれば何もしない）
+    - cron: '23 2 * * *'    # 11:23
+    - cron: '23 6 * * *'    # 15:23
   workflow_dispatch:
 concurrency:
   group: site-update
@@ -18,6 +21,8 @@ jobs:
           python-version: '3.12'
       - run: pip install requests
       - run: python3 update.py
+        env:
+          RUN_KIND: ${{ (github.event.schedule == '23 2 * * *' || github.event.schedule == '23 6 * * *') && 'retry' || 'normal' }}
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
@@ -26,5 +31,7 @@ jobs:
           git diff --staged --quiet || git commit -m "Auto update $(TZ=Asia/Tokyo date '+%Y-%m-%d')"
           git pull --rebase
           git push
+      # 最後の再試行（または手動実行）でも読めなかったときだけ「失敗」にして知らせる
       - name: Report failure
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '23 6 * * *'
         run: test ! -f .update_failed
